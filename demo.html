@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your files</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .file-list {
+      margin-top: 25px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .file-items {
+      list-style: none;
+    }
+    .file-items li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: #f5f7ff;
+      border: 1px solid #e0e4ff;
+      font-size: 14px;
+    }
+    .file-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #333;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 230px;
+    }
+    .file-name span.icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .btn-download, .btn-delete {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-download {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+    .btn-delete {
+      background: #fff5f5;
+      color: #e55353;
+      border: 1px solid #f3b0b0;
+      margin-left: 8px;
+    }
+    .btn-download:hover, .btn-delete:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(102, 126, 234, 0.4);
+    }
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #666;
+    }
+    .top-row a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-row a:hover {
+      text-decoration: underline;
+    }
+    .file-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px dashed #c4ccff;
+      background: #f8f9ff;
+    }
+    .file-input {
+      display: none;
+    }
+    .btn-file-trigger {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-file-trigger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(102, 126, 234, 0.4);
+    }
+    .file-name-text {
+      font-size: 13px;
+      color: #666;
+      max-width: 220px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="login-box">
+      <div class="icon-wrapper">
+        <div class="lock-icon">📁</div>
+      </div>
+
+      <h1 class="title">Your Files</h1>
+      <p class="subtitle">Upload and download your documents anytime</p>
+
+      <div class="top-row">
+        <span>Logged in as: {{ session.email }}</span>
+       <button type="submit" class="btn-delete"> <a href="{{ url_for('logout') }}">Logout</a></button>
+      </div>
+
+    <div class="top-row"> 
+  <form method="POST" action="{{ url_for('deleteUser', user_id=session.user_id) }}">
+    <button type="submit" class="btn-delete">DeleteUser</button>
+  </form>
+</div>
+      {% if error %}
+        <div class="error-message show">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <div class="file-picker">
+          <input type="file" id="file" name="file" class="file-input" required>
+          <button type="button" class="btn-file-trigger" onclick="document.getElementById('file').click()">
+            Browse files
+          </button>
+          <span id="file-name" class="file-name-text">No file chosen</span>
+        </div>
+
+        <button type="submit" class="btn-login" style="margin-top: 18px;">
+          <span class="btn-text">Upload file</span>
+          <span class="btn-loader"></span>
+        </button>
+      </form>
+
+      <div class="file-list">
+        <h2 class="subtitle" style="text-align:left;margin-bottom:8px;">Your uploads</h2>
+        <ul class="file-items">
+          {% for file in files %}
+           <li class="file-row">
+
+  <div class="file-name">
+    <span class="icon">📄</span>
+    <span class="file-text">{{ file[1] }}</span>
+  </div>
+
+  <div class="file-actions">
+    <a class="btn-download" href="{{ url_for('download', file_id=file[0]) }}">
+      Download
+    </a>
+
+    <form method="POST" action="{{ url_for('delete', file_id=file[0]) }}">
+      <button type="submit" class="btn-delete">Delete</button>
+    </form>
+  </div>
+
+  <div class="share-box">
+    <form method="POST" action="{{ url_for('share', file_id=file[0]) }}">
+      <input type="email" name="receiver_email" placeholder="receiver_Email" required>
+      <button type="submit" class="btn-download">Share</button>
+    </form>
+  </div>
+
+</li>
+          {% else %}
+            <li>
+              <div class="file-name">
+                <span class="icon">✨</span>
+                <span><i><b>No files uploaded yet.</b></i></span>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('file');
+    const fileNameSpan = document.getElementById('file-name');
+
+    if (fileInput && fileNameSpan) {
+      fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          fileNameSpan.textContent = this.files[0].name;
+        } else {
+          fileNameSpan.textContent = 'No file chosen';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

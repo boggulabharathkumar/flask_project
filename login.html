@@ -1,0 +1,59 @@
+<html>
+<head>
+  <!-- for css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- for jsscript -->
+    <script src="{{ url_for('static', filename='hello.js') }}"></script>
+<div class="container">
+  <div class="login-box">
+    <div class="icon-wrapper">
+      <div class="lock-icon">🔒</div>
+    </div>
+    <h1 class="title">Welcome Back</h1>
+    <p class="subtitle">Login to your account</p>
+    
+    <form id="loginForm" method ="POST" action="{{url_for('hello')}}">
+      <div class="input-group">
+        <input type="email" name ="gmail"  id="email" required>
+        <label for="email">Email Address</label>
+        <span class="input-border"></span>
+      </div>
+      
+      <div class="input-group">
+        <input type="password" name="password"  id="password" required>
+        <label for="password">Password</label>
+        <span class="input-border"></span>
+        <span class="toggle-password" id="togglePassword"></span>
+      </div>
+      
+      <div class="error-message {% if error %}show{% endif %}" id="errorMessage">
+        {% if error %}
+          {{ error }}
+        {% endif %}
+      </div>
+      
+      <button type="submit" class="btn-login">
+        <span class="btn-text">Login</span>
+        <span class="btn-loader"></span>
+      </button>
+
+      <p class="subtitle" style="margin-top: 16px;">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Register here</a>
+      </p>
+    </form>
+    
+    <div class="success-popup" id="successPopup">
+      <div class="success-icon">✓</div>
+      <p>Login Successful!</p>
+    </div>
+  </div>
+  
+  <div class="particles" id="particles"></div>
+</div>
+
+
+</body>
+</html>

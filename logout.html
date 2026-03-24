@@ -1,0 +1,21 @@
+<html>
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="login-box">
+      <div class="icon-wrapper">
+        <div class="lock-icon">🔓</div>
+      </div>
+      <h1 class="title">You have been logged out</h1>
+      <p class="subtitle">Your session has ended safely.</p>
+
+      <a href="{{ url_for('hello') }}" class="btn-login" style="display:inline-block;text-decoration:none;text-align:center;">
+        <span class="btn-text">Back to Login</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
+
